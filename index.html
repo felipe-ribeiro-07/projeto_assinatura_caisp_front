@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AssineDoc — Assinatura Digital</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <span class="loading-text" id="loadingText">Aguarde...</span>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <div class="app-wrapper">
+
+    <header class="app-header">
+      <div class="brand">
+        <h1 class="brand-name">Assine<span>Doc</span></h1>
+        <span class="brand-tagline">Assinatura Digital</span>
+      </div>
+      <div class="health-dot" title="API online"></div>
+    </header>
+
+    <nav class="stepper">
+      <div class="stepper-item active" data-step="upload">
+        <div class="step-num">1</div>
+        <span class="step-label">Documento</span>
+      </div>
+      <div class="stepper-item" data-step="signers">
+        <div class="step-num">2</div>
+        <span class="step-label">Signatários</span>
+      </div>
+      <div class="stepper-item" data-step="sign">
+        <div class="step-num">3</div>
+        <span class="step-label">Assinar</span>
+      </div>
+      <div class="stepper-item" data-step="done">
+        <div class="step-num">4</div>
+        <span class="step-label">Concluído</span>
+      </div>
+    </nav>
+
+    <div class="step-panel active" id="step-upload">
+      <div class="card">
+        <span class="section-label">Passo 1</span>
+        <h2 class="card-title">Envie seu documento</h2>
+        <p class="card-desc">Selecione o PDF que deseja assinar. Tamanho máximo: 20 MB.</p>
+
+        <div class="dropzone" id="dropzone">
+          <span class="dropzone-icon" id="dropzoneIcon">↑</span>
+          <div class="dropzone-label" id="dropzoneLabel">Arraste o PDF aqui ou clique para selecionar</div>
+          <div class="dropzone-hint">PDF · máx. 20MB</div>
+          <input type="file" id="fileInput" accept=".pdf,application/pdf" style="display:none" />
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnUpload" disabled>
+            Enviar documento →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-panel" id="step-signers">
+      <div class="card">
+        <span class="section-label">Passo 2</span>
+        <h2 class="card-title">Quem vai assinar?</h2>
+        <p class="card-desc">Adicione os signatários na ordem em que devem assinar.</p>
+
+        <div class="signers-list" id="signersList"></div>
+
+        <button class="btn btn-ghost" id="btnAddSigner">
+          + Adicionar signatário
+        </button>
+
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="btnBackToUpload">← Voltar</button>
+          <button class="btn btn-primary" id="btnConfirmSigners">
+            Continuar →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-panel" id="step-sign">
+      <div class="card">
+        <span class="section-label">Passo 3</span>
+        <h2 class="card-title">Assinar documento</h2>
+
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>Progresso</span>
+            <span id="progressLabel">0 de 0 assinaturas</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="signer-tabs" id="signerTabs"></div>
+
+        <div class="signer-info-bar">
+          <div class="signer-avatar" id="signerAvatarLetter">?</div>
+          <div class="signer-meta">
+            <strong id="currentSignerName">—</strong>
+            <small id="currentSignerEmail"></small>
+          </div>
+        </div>
+
+        <div class="sign-layout">
+
+          <div>
+            <span class="section-label">Desenhe a assinatura</span>
+            <div class="canvas-wrap">
+              <canvas id="sigCanvas" width="400" height="160"></canvas>
+              <div class="canvas-hint" id="canvasHint">assine aqui</div>
+            </div>
+            <div class="btn-group" style="margin-top:12px">
+              <button class="btn btn-ghost" id="btnClearCanvas" style="font-size:13px;padding:8px 14px">
+                Limpar
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="section-label">Clique para posicionar</span>
+            <div class="pdf-preview-wrap" id="pdfPreview">
+              <div class="pdf-preview-bg">
+                <span class="pdf-icon">📄</span>
+                <span id="placementHint">Clique onde deseja assinar</span>
+              </div>
+              <div id="sigMarker"></div>
+            </div>
+
+            <div class="page-control" style="margin-top:14px">
+              <label for="sigPage">Página:</label>
+              <input type="number" class="input input-sm" id="sigPage" min="1" value="1" />
+            </div>
+          </div>
+
+        </div><hr class="divider" />
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnApplySignature">
+            Aplicar assinatura →
+          </button>
+          <button class="btn btn-primary" id="btnFinalizeDoc" style="display:none;background:#4ecb8d;color:#0d0f14">
+            ✓ Finalizar documento
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-panel" id="step-done">
+      <div class="card done-card">
+        <div class="done-icon">✓</div>
+        <h2 class="done-title">Documento assinado!</h2>
+        <p class="done-desc">Todas as assinaturas foram aplicadas. Seu PDF está pronto para download.</p>
+
+        <div class="done-meta">
+          <div class="meta-item">
+            <div class="meta-label">Hash SHA-256</div>
+            <div class="meta-value" id="doneHash">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Tamanho</div>
+            <div class="meta-value" id="doneSize">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Páginas</div>
+            <div class="meta-value" id="donePages">—</div>
+          </div>
+        </div>
+
+        <div class="btn-group" style="justify-content:center">
+          <a class="btn btn-primary" id="downloadLink" href="#" download>
+            ↓ Baixar PDF assinado
+          </a>
+          <button class="btn btn-secondary" id="btnNewDoc">
+            + Novo documento
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    // Configura o worker do PDF.js (essencial para não bloquear a interface)
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+  <script type="module" src="src/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvas = document.getElementById('sigCanvas');
+      const hint = document.getElementById('canvasHint');
+      if (canvas && hint) {
+        canvas.addEventListener('mousedown', () => hint.style.opacity = '0', { once: true });
+        canvas.addEventListener('touchstart', () => hint.style.opacity = '0', { once: true });
+      }
+
+      // Avatar letter update
+      const observer = new MutationObserver(() => {
+        const name = document.getElementById('currentSignerName')?.textContent || '';
+        const av = document.getElementById('signerAvatarLetter');
+        if (av) av.textContent = name.charAt(0).toUpperCase() || '?';
+      });
+      const nameEl = document.getElementById('currentSignerName');
+      if (nameEl) observer.observe(nameEl, { childList: true, characterData: true, subtree: true });
+    });
+  </script>
+
+</body>
+</html>

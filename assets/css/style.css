@@ -1,0 +1,682 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ==========================================================================
+   1. DESIGN SYSTEM & VARIÁVEIS (SaaS Corporativo Premium - Dark Mode)
+   ========================================================================== */
+*, *::before, *::after { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+}
+
+:root {
+  /* Fundo e Superfícies (Escala de Cinzas Frios - Estilo Vercel/Linear) */
+  --bg:             #090A0B; 
+  --surface:        #121315; 
+  --surface-2:      #1B1C1E; 
+  --surface-3:      #26272B; 
+  
+  /* Bordas */
+  --border:         #232428;
+  --border-2:       #313236;
+  
+  /* Textos */
+  --text:           #EDEDED; 
+  --text-muted:     #9CA3AF; 
+  --text-tertiary:  #6B7280; 
+  
+  /* Accent (Azul Profissional) */
+  --accent:         #3B82F6; 
+  --accent-hover:   #2563EB; 
+  --accent-dim:     rgba(59, 130, 246, 0.12); 
+  
+  /* Status */
+  --success:        #10B981;
+  --success-bg:     rgba(16, 185, 129, 0.1);
+  --danger:         #EF4444;
+  --danger-bg:      rgba(239, 68, 68, 0.1);
+  --info:           #3B82F6;
+  
+  /* Estrutura */
+  --radius-sm:      4px;
+  --radius:         6px;  
+  --radius-lg:      10px; 
+  
+  /* Sombras Sutis */
+  --shadow-sm:      0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md:      0 4px 12px rgba(0, 0, 0, 0.4);
+  
+  /* Acessibilidade Focus Ring */
+  --focus-ring:     0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  
+  --font-sans:      'Inter', system-ui, -apple-system, sans-serif;
+  --transition:     0.15s ease-in-out; 
+}
+
+/* Scrollbar Minimalista */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-2); }
+
+/* Prevenção de Scroll e Reset Base */
+html { 
+  scroll-behavior: smooth; 
+  overflow-x: hidden; 
+  width: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px; 
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden; 
+  width: 100%;
+  -webkit-font-smoothing: antialiased; 
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   2. LAYOUT GERAL E HEADER
+   ========================================================================== */
+.app-wrapper {
+  max-width: 960px; 
+  margin: 0 auto;
+  padding: 0 32px 80px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; 
+}
+
+.app-header {
+  padding: 32px 0;
+  display: flex;
+  align-items: center; 
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+
+.brand {
+  display: flex;
+  align-items: center; 
+  gap: 10px;
+}
+
+.brand-name {
+  font-size: 1.3rem; 
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.brand-name span { color: var(--accent); }
+
+.brand-tagline {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.health-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.4); 
+}
+
+/* ==========================================================================
+   3. STEPPER (NAVEGAÇÃO LINEAR)
+   ========================================================================== */
+.stepper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1; 
+}
+
+.stepper-item:last-child { flex: 0; }
+
+.stepper-item::after {
+  content: '';
+  flex: 1; 
+  height: 1px; 
+  background: var(--border);
+  margin-right: 12px; 
+  transition: var(--transition);
+}
+
+.stepper-item:last-child::after { display: none; }
+.stepper-item.done::after { background: var(--accent); }
+
+.step-num {
+  width: 28px; height: 28px; 
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.stepper-item.active .step-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: var(--focus-ring);
+}
+
+.stepper-item.done .step-num {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.step-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.stepper-item.active .step-label { color: var(--text); font-weight: 600; }
+
+/* ==========================================================================
+   4. CARDS E ANIMAÇÕES
+   ========================================================================== */
+.step-panel { display: none; animation: fade 0.2s ease-out; }
+.step-panel.active { display: block; }
+
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px; 
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.card-desc {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+/* ==========================================================================
+   5. FORMULÁRIOS E DROPZONE (Área de Upload)
+   ========================================================================== */
+.dropzone {
+  border: 1px dashed var(--border-2);
+  border-radius: var(--radius);
+  padding: 48px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  background: var(--bg);
+}
+
+.dropzone:hover, .dropzone.drag-over {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.dropzone:focus-visible { outline: none; box-shadow: var(--focus-ring); border-color: var(--accent); }
+
+.dropzone-icon {
+  font-size: 24px;
+  display: block;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  transition: color var(--transition);
+}
+
+.dropzone:hover .dropzone-icon { color: var(--accent); }
+.dropzone-label { font-size: 14px; color: var(--text); font-weight: 500; }
+.dropzone-hint { font-size: 13px; color: var(--text-tertiary); margin-top: 6px; }
+
+/* Inputs Corporativos */
+.input {
+  background: var(--bg); 
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  padding: 10px 12px; 
+  width: 100%;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+
+.input:hover { border-color: #4B5563; }
+.input:focus, .input:focus-visible { 
+  border-color: var(--accent); 
+  background: var(--surface); 
+  box-shadow: 0 0 0 1px var(--accent); 
+}
+.input::placeholder { color: var(--text-tertiary); }
+
+/* ==========================================================================
+   6. BOTÕES (Flat, diretos e sem distorções no hover)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+.btn-secondary { 
+  background: var(--surface-2); 
+  color: var(--text); 
+  border-color: var(--border-2); 
+}
+.btn-secondary:hover:not(:disabled) { background: var(--surface-3); border-color: #4B5563; }
+
+.btn-ghost { background: transparent; color: var(--text-muted); }
+.btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-danger { color: var(--danger); background: transparent; border-color: var(--border-2); }
+.btn-danger:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); }
+
+.btn-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+/* ==========================================================================
+   7. LISTA DE ASSINANTES (Desktop)
+   ========================================================================== */
+.signers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.signer-row {
+  display: grid;
+  grid-template-columns: 32px 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+  background: var(--bg); 
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.signer-index {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.btn-remove {
+  background: transparent;
+  color: var(--text-tertiary);
+  border-radius: var(--radius-sm);
+  width: 32px; height: 32px; 
+  cursor: pointer;
+  font-size: 16px;
+  transition: var(--transition);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border: none;
+}
+.btn-remove:hover { color: var(--danger); background: var(--danger-bg); }
+
+/* ==========================================================================
+   8. ÁREAS DE ASSINATURA (CANVAS) E PDF PREVIEW
+   ========================================================================== */
+.sign-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr; 
+  gap: 32px; 
+}
+
+.signer-info-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.signer-avatar {
+  width: 32px; height: 32px; 
+  border-radius: var(--radius-sm);
+  background: var(--accent-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.signer-meta strong { font-weight: 500; font-size: 14px; color: var(--text); display: block;}
+.signer-meta small { font-size: 12px; color: var(--text-muted); }
+
+/* Área do Canvas de Desenho */
+.canvas-wrap, 
+.pdf-preview-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden; 
+  width: 100%;
+  max-width: 100%; 
+  box-sizing: border-box;
+}
+
+.canvas-wrap {
+  border: 1px solid var(--border-2);
+  background: #FFFFFF; 
+}
+.canvas-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+#sigCanvas {
+  display: block;
+  width: 100% !important; 
+  max-width: 100% !important;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none; 
+}
+
+.canvas-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #9CA3AF;
+  font-size: 13px;
+}
+
+/* Área de Visualização do PDF */
+.pdf-preview-wrap {
+  background: #191A1E; 
+  border: 1px solid var(--border);
+  aspect-ratio: 210 / 297; 
+  cursor: crosshair;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#pdfPageCanvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100% !important; 
+  max-width: 100% !important;
+  height: 100%;
+  object-fit: contain;
+  z-index: 1;
+  background: #FFFFFF; 
+  box-shadow: 0 0 10px rgba(0,0,0,0.5); 
+}
+
+#sigMarker {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent-dim);
+  pointer-events: none;
+  display: none;
+  z-index: 10;
+}
+
+/* ==========================================================================
+   9. COMPONENTES EXTRAS (TABS, PROGRESSO E FEEDBACK)
+   ========================================================================== */
+.page-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.page-control label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+.input-sm { width: 70px; padding: 6px 8px; text-align: center; }
+
+.signer-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.signer-tab {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.signer-tab:hover { background: var(--surface-3); color: var(--text); }
+.signer-tab.done { border-color: var(--success); color: var(--success); background: var(--success-bg); }
+.signer-tab.current { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+.progress-wrap { margin-bottom: 24px; }
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-track {
+  background: var(--surface-2);
+  border-radius: 4px;
+  height: 6px; 
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* Telas de Status Final */
+.done-card { text-align: center; padding: 48px 32px; }
+.done-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--success-bg);
+  color: var(--success);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  margin: 0 auto 24px;
+}
+.done-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 8px; }
+.done-desc { color: var(--text-muted); margin-bottom: 32px; }
+
+.done-meta {
+  display: inline-flex;
+  justify-content: center;
+  gap: 40px;
+  background: var(--bg);
+  padding: 16px 32px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.meta-label { font-size: 11px; color: var(--text-tertiary); text-transform: uppercase; font-weight: 500;}
+.meta-value { font-size: 14px; color: var(--text); font-weight: 500; margin-top: 4px; }
+
+/* Overlays / Loadings */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(9, 10, 11, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 1000;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.loading-overlay.visible { opacity: 1; pointer-events: all; }
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--border-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Toasts - Estilos de Feedback */
+#toastContainer { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 2000; }
+.toast {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 14px; font-weight: 500;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  max-width: 320px;
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+  opacity: 0;
+}
+.toast.show { transform: translateX(0); opacity: 1; }
+.toast--success { border-left: 3px solid var(--success); }
+.toast--error   { border-left: 3px solid var(--danger); }
+.toast--info    { border-left: 3px solid var(--accent); }
+
+/* ==========================================================================
+   10. MEDIA QUERIES (RESPONSIVIDADE CASCATA)
+   ========================================================================== */
+
+/* Tablet / Desktop Menor */
+@media (max-width: 768px) {
+  .app-wrapper { padding: 0 24px 40px; }
+  .card { padding: 24px; }
+  .sign-layout { grid-template-columns: 1fr; gap: 32px; }
+  .done-meta { flex-direction: column; gap: 16px; padding: 24px; }
+}
+
+/* Mobile Genérico - CORREÇÃO DE GRID APLICADA */
+@media (max-width: 600px) {
+  .step-label { display: none; }
+  .brand-name { font-size: 1.2rem; }
+  
+  .btn { white-space: normal; padding: 10px 16px; }
+  .btn-group { flex-direction: column; }
+  .btn-group .btn { width: 100%; justify-content: center; } 
+  
+  /* Reestruturação limpa da linha de assinantes para Mobile (Soluciona o bug do Nome oculto) */
+  .signer-row { 
+    grid-template-columns: 24px 1fr 32px; 
+    grid-template-areas: none; 
+    align-items: center;
+    gap: 8px 12px;
+    padding: 16px 12px;
+  }
+  
+  .signer-index { 
+    grid-column: 1; 
+    grid-row: 1 / span 2; 
+  }
+  
+  .btn-remove { 
+    grid-column: 3; 
+    grid-row: 1 / span 2; 
+  }
+  
+  /* Inputs soltos */
+  .signer-row > input { 
+    grid-column: 2; 
+    width: 100%; 
+    min-width: 0;
+    margin: 0; 
+  }
+
+  /* Inputs dentro de div .signer-inputs */
+  .signer-inputs { 
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex; 
+    flex-direction: column; 
+    gap: 8px; 
+    width: 100%;
+    min-width: 0;
+  }
+
+  #toastContainer { bottom: 16px; right: 16px; left: 16px; }
+  .toast { max-width: 100%; transform: translateY(120%); } 
+  .toast.show { transform: translateY(0); }
+}
+
+/* Celulares Pequenos */
+@media (max-width: 480px) {
+  .app-wrapper { padding: 0 12px 32px; }
+  .card { padding: 20px 16px; }
+  .sign-layout { gap: 24px; }
+  .step-num { width: 24px; height: 24px; font-size: 11px; }
+  * { word-break: break-word; }
+}
