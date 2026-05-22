@@ -1,4 +1,3 @@
-
 import { SignatureService } from '../models/ApiService.js';
 import AppState from '../models/AppState.js';
 import { showToast, showStep, setLoading, renderSignStep, updateProgress } from '../views/UI.js';
@@ -6,10 +5,11 @@ import CanvasController from './CanvasController.js';
 
 const SignController = {
   _currentPage: 1,
-  _placedX: null,
-  _placedY: null,
-  _sigW: 100,
-  _sigH: 50,
+  _placedNX: null,   // coordenada X normalizada 0–1 (relativa ao canvas do PDF)
+  _placedNY: null,   // coordenada Y normalizada 0–1
+  // Tamanho da assinatura também normalizado (250px / canvasW, 50px / canvasH)
+  _sigWRatio: 0.28,  // ~28% da largura da página — ajuste conforme preferir
+  _sigHRatio: 0.06,  // ~6% da altura da página
 
   init() {
     this._renderCurrentSigner();
@@ -35,136 +35,121 @@ const SignController = {
       pageInput.addEventListener('change', () => {
         this._currentPage = Math.max(1, Math.min(Number(pageInput.value), AppState.pageCount));
         pageInput.value = this._currentPage;
-        this._renderPdfPage(); // Renderiza a nova página selecionada
+        this._placedNX = null;
+        this._placedNY = null;
+        const marker = document.getElementById('sigMarker');
+        if (marker) marker.style.display = 'none';
+        this._renderPdfPage();
       });
     }
 
     this._initPlacement();
     updateProgress(AppState.signers);
-    
-    // Pequeno atraso para garantir que a transição de ecrã ocorreu 
-    // e a div de destino já tem largura definida no DOM.
-    setTimeout(() => {
-      this._renderPdfPage();
-    }, 150); 
+
+    setTimeout(() => this._renderPdfPage(), 150);
   },
 
   async _renderPdfPage() {
-    console.log("[PDF.js] 1. A iniciar renderização do PDF...");
-    
-    if (!window.pdfjsLib) {
-      console.error("[PDF.js] ERRO: Biblioteca PDF.js não carregada no window. Verifique o index.html.");
-      return;
-    }
+    if (!window.pdfjsLib) return;
 
     const previewWrap = document.getElementById('pdfPreview');
-    if (!previewWrap) {
-      console.error("[PDF.js] ERRO: Elemento #pdfPreview não encontrado.");
-      return;
-    }
+    if (!previewWrap) return;
 
     let canvas = document.getElementById('pdfPageCanvas');
     if (!canvas) {
-      console.log("[PDF.js] 2. A criar o canvas para o PDF...");
-      
-      // Esconde o fundo antigo (ícone cinzento) sem destruir o HTML original
       const bg = previewWrap.querySelector('.pdf-preview-bg');
       if (bg) bg.style.display = 'none';
 
       canvas = document.createElement('canvas');
       canvas.id = 'pdfPageCanvas';
-      canvas.style.display = 'block';
-      
-      // Insere o canvas antes do marcador da assinatura
+      canvas.style.cssText = 'display:block; width:100%; position:relative; z-index:1;';
+
       const marker = document.getElementById('sigMarker');
-      if (marker) {
-        previewWrap.insertBefore(canvas, marker);
-      } else {
-        previewWrap.appendChild(canvas);
-      }
+      marker
+        ? previewWrap.insertBefore(canvas, marker)
+        : previewWrap.appendChild(canvas);
     }
 
-    const pdfUrl = AppState.pdfUrl;
-    console.log("[PDF.js] 3. URL do PDF em memória:", pdfUrl);
-
-    if (!pdfUrl) {
-      console.error("[PDF.js] ERRO: AppState.pdfUrl está vazio. O UploadController não gerou a URL.");
-      return;
-    }
+    if (!AppState.pdfUrl) return;
 
     try {
-      console.log("[PDF.js] 4. A carregar o documento através da URL...");
-      const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
-      console.log("[PDF.js] 5. Documento carregado com sucesso! Total de páginas:", pdf.numPages);
-
+      const pdf = await pdfjsLib.getDocument(AppState.pdfUrl).promise;
       const page = await pdf.getPage(this._currentPage);
-      console.log("[PDF.js] 6. Página capturada:", this._currentPage);
 
-      // Proteção contra clientWidth = 0 (quando a div ainda não está visível no CSS)
       const wrapWidth = previewWrap.clientWidth > 0 ? previewWrap.clientWidth : 500;
-      
-      const unscaledViewport = page.getViewport({ scale: 1 });
-      const scale = wrapWidth / unscaledViewport.width;
+      const baseVp = page.getViewport({ scale: 1 });
+      const scale = wrapWidth / baseVp.width;
       const viewport = page.getViewport({ scale });
 
-      // Ajusta as dimensões do Canvas e do Recipiente
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       previewWrap.style.height = `${viewport.height}px`;
 
-      const renderContext = {
-        canvasContext: canvas.getContext('2d'),
-        viewport: viewport
-      };
-
-      console.log("[PDF.js] 7. A desenhar os pixéis no canvas...");
-      await page.render(renderContext).promise;
-      console.log("[PDF.js] 8. Renderização concluída com sucesso!");
-
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
     } catch (err) {
-      console.error("[PDF.js] ERRO CRÍTICO ao renderizar:", err);
+      console.error('[PDF.js] Erro ao renderizar:', err);
     }
   },
 
   _initPlacement() {
     const preview = document.getElementById('pdfPreview');
     if (!preview) return;
-    this._placedX = null;
-    this._placedY = null;
-    
-    preview.style.position = 'relative'; 
+
+    this._placedNX = null;
+    this._placedNY = null;
+    preview.style.position = 'relative';
 
     const marker = document.getElementById('sigMarker');
     if (marker) {
-      marker.style.display = 'none';
-      marker.style.position = 'absolute';
-      marker.style.border = '2px dashed #4ecb8d'; 
-      marker.style.backgroundColor = 'rgba(78, 203, 141, 0.2)';
-      marker.style.pointerEvents = 'none'; // Evita que o marcador bloqueie cliques sucessivos
-      marker.style.zIndex = '10'; // Garante que fica por cima do canvas
+      marker.style.cssText = `
+        display: none;
+        position: absolute;
+        border: 2px dashed #4ecb8d;
+        background: rgba(78,203,141,0.18);
+        pointer-events: none;
+        z-index: 10;
+        border-radius: 3px;
+      `;
     }
 
     preview.addEventListener('click', (e) => {
-      // Impede o clique de ativar se estiver a clicar noutro sítio por engano
-      if (e.target.id === 'btnClearCanvas' || e.target.id === 'btnApplySignature') return;
+      const pdfCanvas = document.getElementById('pdfPageCanvas');
+      if (!pdfCanvas) return;
 
-      const rect = preview.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      this._placedX = x;
-      this._placedY = y;
+      // Rect do canvas em pixels de tela
+      const rect = pdfCanvas.getBoundingClientRect();
 
+      // Posição do clique em pixels de tela, dentro do canvas
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      // ── Normaliza para 0–1 (independente de zoom/DPI/escala CSS) ──────────
+      // Ajusta para enviar a coordenada do canto superior esquerdo, alinhando com o marcador
+      this._placedNX = (clickX / rect.width) - (this._sigWRatio / 2);
+      this._placedNY = (clickY / rect.height) - (this._sigHRatio / 2);
+
+      // ── Marcador visual: posiciona em % da div (pixels de tela) ───────────
       if (marker) {
+        const previewRect = preview.getBoundingClientRect();
+        const mX = e.clientX - previewRect.left;
+        const mY = e.clientY - previewRect.top;
+
+        // Tamanho do marcador em pixels de tela, proporcional ao canvas
+        const mW = rect.width * this._sigWRatio;
+        const mH = rect.height * this._sigHRatio;
+
         marker.style.display = 'block';
-        marker.style.left = (x - this._sigW / 2) + 'px';
-        marker.style.top  = (y - this._sigH / 2) + 'px';
-        marker.style.width  = this._sigW + 'px';
-        marker.style.height = this._sigH + 'px';
+        marker.style.left = `${mX - mW / 2}px`;
+        marker.style.top = `${mY - mH / 2}px`;
+        marker.style.width = `${mW}px`;
+        marker.style.height = `${mH}px`;
       }
+
+      console.log(`[Placement] normalizado=(${this._placedNX.toFixed(4)}, ${this._placedNY.toFixed(4)})`);
     });
   },
 
-  _onDraw() {},
+  _onDraw() { },
 
   async _apply() {
     const signer = AppState.currentSigner();
@@ -176,28 +161,22 @@ const SignController = {
       return;
     }
 
-    const preview   = document.getElementById('pdfPreview');
-    const pdfCanvas = document.getElementById('pdfPageCanvas');
-    
-    const canvasW = pdfCanvas ? pdfCanvas.width : (preview?.getBoundingClientRect().width || 500);
-    const canvasH = pdfCanvas ? pdfCanvas.height : (preview?.getBoundingClientRect().height || 707);
-
-    // Centro do canvas como posição predefinida se o utilizador não clicar
-    const rawX = this._placedX ?? canvasW / 2;
-    const rawY = this._placedY ?? canvasH * 0.85;
+    // Usa posição central da página como fallback se o usuário não clicar
+    // Ajustado também para representar o canto superior esquerdo e ficar centralizado
+    const nx = this._placedNX ?? (0.50 - (this._sigWRatio / 2));
+    const ny = this._placedNY ?? (0.85 - (this._sigHRatio / 2));
 
     setLoading(true, 'A aplicar assinatura...');
     try {
       await SignatureService.applySignature(AppState.docId, {
         signerId: String(signer.id),
         imgData,
-        page:         this._currentPage,
-        x:            Math.round(rawX),
-        y:            Math.round(rawY),
-        w:            this._sigW,
-        h:            this._sigH,
-        canvasWidth:  Math.round(canvasW),
-        canvasHeight: Math.round(canvasH),
+        page: this._currentPage,
+        // Coordenadas normalizadas 0–1 (o backend multiplica pelo tamanho real do PDF)
+        nx,
+        ny,
+        nw: this._sigWRatio,
+        nh: this._sigHRatio,
       });
 
       const s = AppState.signers.find(s => s.id === signer.id);
@@ -238,8 +217,8 @@ const SignController = {
         link.download = data.filename;
       }
 
-      document.getElementById('doneHash').textContent  = data.hash?.slice(0, 24) + '...';
-      document.getElementById('doneSize').textContent  = data.sizeKb + ' KB';
+      document.getElementById('doneHash').textContent = data.hash?.slice(0, 24) + '...';
+      document.getElementById('doneSize').textContent = data.sizeKb + ' KB';
       document.getElementById('donePages').textContent = data.pageCount + ' páginas';
 
       showToast('Documento finalizado com sucesso!', 'success');

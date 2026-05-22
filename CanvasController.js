@@ -21,7 +21,7 @@ const CanvasController = {
   },
 
   _styleCtx() {
-    this._ctx.strokeStyle = '#1a1a2e';
+    this._ctx.strokeStyle = '#e9e9e9';
     this._ctx.lineWidth = 2.5;
     this._ctx.lineCap = 'round';
     this._ctx.lineJoin = 'round';
